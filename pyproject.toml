@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoice-forge"
+version = "1.0.0"
+description = "Generate beautiful PDF invoices from JSON/YAML data"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [
+    {name = "IndraTensei"}
+]
+keywords = ["invoice", "pdf", "cli", "billing", "generator"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+    "reportlab>=4.0",
+]
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+dev = ["pyyaml>=6.0", "pytest>=7.0"]
+
+[project.scripts]
+invoice-forge = "invoice_forge.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/IndraTensei/invoice-forge"
+Repository = "https://github.com/IndraTensei/invoice-forge"
