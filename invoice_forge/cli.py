@@ -40,6 +40,171 @@ DEFAULT_TAX_RATE = Decimal("0.0")
 DEFAULT_DUE_DAYS = 30
 DEFAULT_LANGUAGE = "en"
 
+# ── i18n Translations ──────────────────────────────────────────────────────
+
+I18N = {
+    "en": {
+        "invoice": "INVOICE",
+        "date": "Date",
+        "due_date": "Due Date",
+        "bill_to": "Bill To",
+        "description": "Description",
+        "qty": "Qty",
+        "unit_price": "Unit Price",
+        "amount": "Amount",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "total": "TOTAL",
+        "payment_terms": "Payment Terms",
+        "notes": "Notes",
+        "no": "#",
+        "generated_with": "Generated with invoice-forge",
+        "seller": "Seller",
+        "client": "Client",
+        "currency": "Currency",
+        "theme": "Theme",
+        "page_size": "Page Size",
+        "tax_rate": "Tax Rate",
+        "items": "Items",
+        "status": "Status",
+        "overdue": "OVERDUE",
+        "due_in": "Due in",
+        "days": "days",
+        "valid_invoice_data": "Invoice data is valid",
+        "errors_found": "errors found",
+        "warnings": "warnings",
+        "warning": "Warning",
+        "error": "Error",
+        "file": "File",
+        "invoice_number": "Invoice #",
+        "total_amount": "Total Amount",
+        "no_invoice_files": "No invoice files found in",
+        "found_invoices": "Found invoice(s)",
+    },
+    "de": {
+        "invoice": "RECHNUNG",
+        "date": "Datum",
+        "due_date": "Faelligkeitsdatum",
+        "bill_to": "Rechnung an",
+        "description": "Beschreibung",
+        "qty": "Menge",
+        "unit_price": "Stueckpreis",
+        "amount": "Betrag",
+        "subtotal": "Zwischensumme",
+        "tax": "Steuer",
+        "total": "GESAMT",
+        "payment_terms": "Zahlungsbedingungen",
+        "notes": "Anmerkungen",
+        "no": "Nr.",
+        "generated_with": "Erstellt mit invoice-forge",
+        "seller": "Vaeufer",
+        "client": "Kunde",
+        "currency": "Waehrung",
+        "theme": "Design",
+        "page_size": "Seitengroesse",
+        "tax_rate": "Steuersatz",
+        "items": "Positionen",
+        "status": "Status",
+        "overdue": "UEBERFAELLIG",
+        "due_in": "Faellig in",
+        "days": "Tagen",
+        "valid_invoice_data": "Rechnungsdaten sind gueltig",
+        "errors_found": "Fehler gefunden",
+        "warnings": "Warnungen",
+        "warning": "Warnung",
+        "error": "Fehler",
+        "file": "Datei",
+        "invoice_number": "Rechnungsnr.",
+        "total_amount": "Gesamtbetrag",
+        "no_invoice_files": "Keine Rechnungsdateien gefunden in",
+        "found_invoices": "Rechnung(en) gefunden",
+    },
+    "fr": {
+        "invoice": "FACTURE",
+        "date": "Date",
+        "due_date": "Date d'echeance",
+        "bill_to": "Facturer a",
+        "description": "Description",
+        "qty": "Quantite",
+        "unit_price": "Prix unitaire",
+        "amount": "Montant",
+        "subtotal": "Sous-total",
+        "tax": "Taxe",
+        "total": "TOTAL",
+        "payment_terms": "Conditions de paiement",
+        "notes": "Notes",
+        "no": "No.",
+        "generated_with": "Genere avec invoice-forge",
+        "seller": "Vendeur",
+        "client": "Client",
+        "currency": "Devise",
+        "theme": "Theme",
+        "page_size": "Taille de page",
+        "tax_rate": "Taux de taxe",
+        "items": "Articles",
+        "status": "Statut",
+        "overdue": "EN RETARD",
+        "due_in": "Echeance dans",
+        "days": "jours",
+        "valid_invoice_data": "Les donnees de facture sont valides",
+        "errors_found": "erreurs trouvees",
+        "warnings": "avertissements",
+        "warning": "Avertissement",
+        "error": "Erreur",
+        "file": "Fichier",
+        "invoice_number": "Facture No.",
+        "total_amount": "Montant total",
+        "no_invoice_files": "Aucun fichier de facture trouve dans",
+        "found_invoices": "Facture(s) trouvee(s)",
+    },
+    "es": {
+        "invoice": "FACTURA",
+        "date": "Fecha",
+        "due_date": "Fecha de vencimiento",
+        "bill_to": "Facturar a",
+        "description": "Descripcion",
+        "qty": "Cantidad",
+        "unit_price": "Precio unitario",
+        "amount": "Importe",
+        "subtotal": "Subtotal",
+        "tax": "Impuesto",
+        "total": "TOTAL",
+        "payment_terms": "Condiciones de pago",
+        "notes": "Notas",
+        "no": "No.",
+        "generated_with": "Generado con invoice-forge",
+        "seller": "Vendedor",
+        "client": "Cliente",
+        "currency": "Moneda",
+        "theme": "Tema",
+        "page_size": "Tamano de pagina",
+        "tax_rate": "Tasa de impuesto",
+        "items": "Articulos",
+        "status": "Estado",
+        "overdue": "VENCIDA",
+        "due_in": "Vence en",
+        "days": "dias",
+        "valid_invoice_data": "Los datos de la factura son validos",
+        "errors_found": "errores encontrados",
+        "warnings": "advertencias",
+        "warning": "Advertencia",
+        "error": "Error",
+        "file": "Archivo",
+        "invoice_number": "Factura No.",
+        "total_amount": "Importe total",
+        "no_invoice_files": "No se encontraron archivos de factura en",
+        "found_invoices": "Factura(s) encontrada(s)",
+    },
+}
+
+SUPPORTED_LANGUAGES = list(I18N.keys())
+
+
+def t(key, lang="en"):
+    """Translate a key to the given language."""
+    return I18N.get(lang, I18N["en"]).get(key, I18N["en"].get(key, key))
+
+
 # Color themes
 THEMES = {
     "classic": {
@@ -82,13 +247,13 @@ THEMES = {
 
 # Currency symbols
 CURRENCY_SYMBOLS = {
-    "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥",
-    "INR": "₹", "CAD": "C$", "AUD": "A$", "CHF": "CHF ",
-    "CNY": "¥", "KRW": "₩", "BRL": "R$", "SGD": "S$",
+    "USD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "JPY": "\u00a5",
+    "INR": "\u20b9", "CAD": "C$", "AUD": "A$", "CHF": "CHF ",
+    "CNY": "\u00a5", "KRW": "\u20a9", "BRL": "R$", "SGD": "S$",
     "HKD": "HK$", "NOK": "kr", "SEK": "kr", "DKK": "kr",
-    "NZD": "NZ$", "ZAR": "R", "MXN": "MX$", "PLN": "zł",
-    "THB": "฿", "IDR": "Rp", "MYR": "RM", "PHP": "₱",
-    "CZK": "Kč", "ILS": "₪", "AED": "د.إ", "SAR": "﷼",
+    "NZD": "NZ$", "ZAR": "R", "MXN": "MX$", "PLN": "z\u0142",
+    "THB": "\u0e3f", "IDR": "Rp", "MYR": "RM", "PHP": "\u20b1",
+    "CZK": "K\u010d", "ILS": "\u20aa", "AED": "\u062f.\u0625", "SAR": "\ufdfc",
 }
 
 
@@ -114,41 +279,91 @@ def load_data(path):
     return json.loads(raw)
 
 
-def validate_data(data):
-    """Validate and set defaults for invoice data."""
+def validate_data(data, strict=False):
+    """Validate and set defaults for invoice data.
+
+    Args:
+        data: Invoice data dict
+        strict: If True, do not set defaults (for validate command)
+
+    Returns:
+        tuple: (data, errors, warnings) where errors/warnings are lists of strings
+    """
+    errors = []
+    warnings = []
+
+    # Check required fields
     required = ["seller", "client", "items"]
     for field in required:
         if field not in data:
-            print(f"Error: Missing required field '{field}' in invoice data.")
+            errors.append(f"Missing required field: '{field}'")
+
+    if "items" in data and not data["items"]:
+        errors.append("Invoice must have at least one item")
+
+    if errors:
+        if not strict:
+            print(f"Error: {errors[0]}")
             sys.exit(1)
+        return data, errors, warnings
 
-    if not data["items"]:
-        print("Error: Invoice must have at least one item.")
-        sys.exit(1)
+    # Validate seller
+    if "seller" in data and "name" not in data["seller"]:
+        warnings.append("Seller should have a 'name' field")
 
-    # Set defaults
-    data.setdefault("invoice_number", f"INV-{datetime.now().strftime('%Y%m%d')}-001")
-    data.setdefault("date", datetime.now().strftime("%Y-%m-%d"))
-    data.setdefault("due_date", (datetime.now() + timedelta(days=DEFAULT_DUE_DAYS)).strftime("%Y-%m-%d"))
-    data.setdefault("currency", DEFAULT_CURRENCY)
-    data.setdefault("tax_rate", float(DEFAULT_TAX_RATE))
-    data.setdefault("tax_name", "Tax")
-    data.setdefault("notes", "")
-    data.setdefault("payment_terms", f"Due within {DEFAULT_DUE_DAYS} days")
-    data.setdefault("theme", "classic")
-    data.setdefault("page_size", "A4")
-    data.setdefault("language", DEFAULT_LANGUAGE)
+    # Validate client
+    if "client" in data and "name" not in data["client"]:
+        warnings.append("Client should have a 'name' field")
 
     # Validate items
     for i, item in enumerate(data["items"]):
         if "description" not in item:
-            print(f"Error: Item {i+1} is missing 'description'.")
-            sys.exit(1)
-        item.setdefault("quantity", 1)
-        item.setdefault("unit_price", 0.0)
-        item.setdefault("discount", 0.0)
+            errors.append(f"Item {i+1} is missing 'description'")
+        if "quantity" in item and item["quantity"] < 0:
+            warnings.append(f"Item {i+1} has negative quantity")
+        if "unit_price" in item and item["unit_price"] < 0:
+            warnings.append(f"Item {i+1} has negative unit_price")
 
-    return data
+    # Validate currency
+    if "currency" in data and data["currency"] not in CURRENCY_SYMBOLS:
+        warnings.append(f"Unknown currency code: {data['currency']}")
+
+    # Validate theme
+    if "theme" in data and data["theme"] not in THEMES:
+        warnings.append(f"Unknown theme: {data['theme']}. Available: {', '.join(THEMES.keys())}")
+
+    # Validate language
+    if "language" in data and data["language"] not in SUPPORTED_LANGUAGES:
+        warnings.append(f"Unsupported language: {data['language']}. Supported: {', '.join(SUPPORTED_LANGUAGES)}")
+
+    # Validate dates
+    for date_field in ["date", "due_date"]:
+        if date_field in data:
+            try:
+                datetime.strptime(data[date_field], "%Y-%m-%d")
+            except (ValueError, TypeError):
+                errors.append(f"Invalid date format for '{date_field}': {data[date_field]}. Use YYYY-MM-DD.")
+
+    # Set defaults (only in non-strict mode)
+    if not strict:
+        data.setdefault("invoice_number", f"INV-{datetime.now().strftime('%Y%m%d')}-001")
+        data.setdefault("date", datetime.now().strftime("%Y-%m-%d"))
+        data.setdefault("due_date", (datetime.now() + timedelta(days=DEFAULT_DUE_DAYS)).strftime("%Y-%m-%d"))
+        data.setdefault("currency", DEFAULT_CURRENCY)
+        data.setdefault("tax_rate", float(DEFAULT_TAX_RATE))
+        data.setdefault("tax_name", "Tax")
+        data.setdefault("notes", "")
+        data.setdefault("payment_terms", f"Due within {DEFAULT_DUE_DAYS} days")
+        data.setdefault("theme", "classic")
+        data.setdefault("page_size", "A4")
+        data.setdefault("language", DEFAULT_LANGUAGE)
+
+        for item in data["items"]:
+            item.setdefault("quantity", 1)
+            item.setdefault("unit_price", 0.0)
+            item.setdefault("discount", 0.0)
+
+    return data, errors, warnings
 
 
 def build_invoice(data, output_path):
@@ -157,6 +372,7 @@ def build_invoice(data, output_path):
     theme = THEMES.get(theme_name, THEMES["classic"])
     currency = data.get("currency", "USD")
     page_size = A4 if data.get("page_size", "A4") == "A4" else LETTER
+    lang = data.get("language", "en")
 
     doc = SimpleDocTemplate(
         output_path,
@@ -226,7 +442,7 @@ def build_invoice(data, output_path):
 
     # Title row
     header_data = [
-        [Paragraph("INVOICE", styles["title"])],
+        [Paragraph(t("invoice", lang), styles["title"])],
         [Paragraph(f"#{data['invoice_number']}", styles["subtitle"])],
     ]
     header_table = Table(header_data, colWidths=[doc.width * 0.6, doc.width * 0.4])
@@ -240,8 +456,8 @@ def build_invoice(data, output_path):
     # Date info row
     date_info = [
         [
-            Paragraph(f"<b>Date:</b> {data['date']}", styles["body"]),
-            Paragraph(f"<b>Due Date:</b> {data['due_date']}", styles["right"]),
+            Paragraph(f"<b>{t('date', lang)}:</b> {data['date']}", styles["body"]),
+            Paragraph(f"<b>{t('due_date', lang)}:</b> {data['due_date']}", styles["right"]),
         ]
     ]
     date_table = Table(date_info, colWidths=[doc.width * 0.5, doc.width * 0.5])
@@ -259,7 +475,7 @@ def build_invoice(data, output_path):
         if seller.get(key):
             seller_lines.append(seller[key])
 
-    client_lines = ["<b>Bill To:</b>", f"<b>{client.get('name', '')}</b>"]
+    client_lines = [f"<b>{t('bill_to', lang)}:</b>", f"<b>{client.get('name', '')}</b>"]
     for key in ["email", "phone", "address", "tax_id", "company"]:
         if client.get(key):
             client_lines.append(client[key])
@@ -286,11 +502,11 @@ def build_invoice(data, output_path):
     # ── Line Items Table ───────────────────────────────────────────────────
 
     table_header = [
-        Paragraph("<b>#</b>", styles["body_bold"]),
-        Paragraph("<b>Description</b>", styles["body_bold"]),
-        Paragraph("<b>Qty</b>", styles["right_bold"]),
-        Paragraph("<b>Unit Price</b>", styles["right_bold"]),
-        Paragraph("<b>Amount</b>", styles["right_bold"]),
+        Paragraph(f"<b>{t('no', lang)}</b>", styles["body_bold"]),
+        Paragraph(f"<b>{t('description', lang)}</b>", styles["body_bold"]),
+        Paragraph(f"<b>{t('qty', lang)}</b>", styles["right_bold"]),
+        Paragraph(f"<b>{t('unit_price', lang)}</b>", styles["right_bold"]),
+        Paragraph(f"<b>{t('amount', lang)}</b>", styles["right_bold"]),
     ]
     table_data = [table_header]
 
@@ -357,17 +573,17 @@ def build_invoice(data, output_path):
     total = subtotal + tax_amount
 
     totals_data = [
-        ["", Paragraph("Subtotal:", styles["right_bold"]), Paragraph(fmt_currency(float(subtotal), currency), styles["right"])],
+        ["", Paragraph(f"{t('subtotal', lang)}:", styles["right_bold"]), Paragraph(fmt_currency(float(subtotal), currency), styles["right"])],
     ]
     if tax_rate > 0:
         totals_data.append([
             "",
-            Paragraph(f"{data.get('tax_name', 'Tax')} ({tax_rate}%):", styles["right_bold"]),
+            Paragraph(f"{data.get('tax_name', t('tax', lang))} ({tax_rate}%):", styles["right_bold"]),
             Paragraph(fmt_currency(float(tax_amount), currency), styles["right"]),
         ])
     totals_data.append([
         "",
-        Paragraph("TOTAL:", styles["total_label"]),
+        Paragraph(f"{t('total', lang)}:", styles["total_label"]),
         Paragraph(fmt_currency(float(total), currency), styles["total_value"]),
     ])
 
@@ -395,15 +611,15 @@ def build_invoice(data, output_path):
         elements.append(Spacer(1, 8 * mm))
         elements.append(HRFlowable(width="100%", thickness=0.5, color=theme["line"], spaceAfter=4 * mm))
         if data.get("payment_terms"):
-            elements.append(Paragraph(f"<b>Payment Terms:</b> {data['payment_terms']}", styles["notes"]))
+            elements.append(Paragraph(f"<b>{t('payment_terms', lang)}:</b> {data['payment_terms']}", styles["notes"]))
         if data.get("notes"):
-            elements.append(Paragraph(f"<b>Notes:</b> {data['notes']}", styles["notes"]))
+            elements.append(Paragraph(f"<b>{t('notes', lang)}:</b> {data['notes']}", styles["notes"]))
 
     # ── Footer ─────────────────────────────────────────────────────────────
 
     elements.append(Spacer(1, 10 * mm))
     elements.append(HRFlowable(width="100%", thickness=0.5, color=theme["line"], spaceAfter=3 * mm))
-    footer_text = f"Generated with invoice-forge • {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+    footer_text = f"{t('generated_with', lang)} \u2022 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
     elements.append(Paragraph(footer_text, ParagraphStyle(
         "Footer", fontSize=8, leading=10,
         textColor=theme["text_light"], fontName="Helvetica",
@@ -427,6 +643,7 @@ def create_sample(output_path):
         "tax_name": "Sales Tax",
         "theme": "classic",
         "page_size": "A4",
+        "language": "en",
         "payment_terms": "Due within 30 days",
         "notes": "Thank you for your business! Please include the invoice number with your payment.",
         "seller": {
@@ -447,22 +664,22 @@ def create_sample(output_path):
         },
         "items": [
             {
-                "description": "Brand Identity Design — Logo, color palette, typography, brand guidelines",
+                "description": "Brand Identity Design - Logo, color palette, typography, brand guidelines",
                 "quantity": 1,
                 "unit_price": 3500.00,
             },
             {
-                "description": "Website UI/UX Design — 12 page designs, responsive layouts, prototype",
+                "description": "Website UI/UX Design - 12 page designs, responsive layouts, prototype",
                 "quantity": 1,
                 "unit_price": 5200.00,
             },
             {
-                "description": "Frontend Development — React, responsive implementation",
+                "description": "Frontend Development - React, responsive implementation",
                 "quantity": 80,
                 "unit_price": 125.00,
             },
             {
-                "description": "SEO Optimization — Keyword research, on-page SEO, performance audit",
+                "description": "SEO Optimization - Keyword research, on-page SEO, performance audit",
                 "quantity": 1,
                 "unit_price": 1800.00,
                 "discount": 200.00,
@@ -476,6 +693,165 @@ def create_sample(output_path):
     return output_path
 
 
+def cmd_list(args):
+    """List invoice files in a directory."""
+    directory = args.directory
+    lang = "en"
+
+    if not os.path.isdir(directory):
+        print(f"Error: '{directory}' is not a directory.")
+        sys.exit(1)
+
+    # Find all JSON and YAML files
+    files = []
+    for fname in sorted(os.listdir(directory)):
+        if fname.endswith((".json", ".yaml", ".yml")):
+            fpath = os.path.join(directory, fname)
+            if os.path.isfile(fpath):
+                files.append(fpath)
+
+    if not files:
+        print(f"{t('no_invoice_files', lang)} '{directory}'.")
+        return
+
+    # Parse each file and extract info
+    invoices = []
+    for fpath in files:
+        try:
+            data = load_data(fpath)
+            data, errors, warnings = validate_data(data, strict=True)
+            if not errors:
+                # Calculate total
+                currency = data.get("currency", "USD")
+                subtotal = Decimal("0")
+                for item in data.get("items", []):
+                    qty = Decimal(str(item.get("quantity", 1)))
+                    price = Decimal(str(item.get("unit_price", 0)))
+                    discount = Decimal(str(item.get("discount", 0)))
+                    subtotal += (qty * price) - discount
+                tax_rate = Decimal(str(data.get("tax_rate", 0)))
+                tax_amount = (subtotal * tax_rate / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                total = subtotal + tax_amount
+
+                # Check if overdue
+                status = ""
+                due_date_str = data.get("due_date", "")
+                if due_date_str:
+                    try:
+                        due = datetime.strptime(due_date_str, "%Y-%m-%d")
+                        now = datetime.now()
+                        delta = (due - now).days
+                        if delta < 0:
+                            status = t("overdue", lang)
+                        else:
+                            status = f"{t('due_in', lang)} {delta} {t('days', lang)}"
+                    except ValueError:
+                        pass
+
+                invoices.append({
+                    "file": os.path.basename(fpath),
+                    "invoice_number": data.get("invoice_number", "N/A"),
+                    "date": data.get("date", "N/A"),
+                    "due_date": due_date_str or "N/A",
+                    "client": data.get("client", {}).get("name", "N/A"),
+                    "total": fmt_currency(float(total), currency),
+                    "currency": currency,
+                    "status": status,
+                    "warnings": len(warnings),
+                })
+        except Exception:
+            # Skip files that can't be parsed
+            pass
+
+    if not invoices:
+        print(f"{t('no_invoice_files', lang)} '{directory}'.")
+        return
+
+    print(f"\n{t('found_invoices', lang)}: {len(invoices)}\n")
+
+    # Print table header
+    col_widths = {
+        "file": max(15, max(len(inv["file"]) for inv in invoices)),
+        "number": max(15, max(len(inv["invoice_number"]) for inv in invoices)),
+        "date": 12,
+        "due": 12,
+        "client": max(15, max(len(inv["client"]) for inv in invoices)),
+        "total": max(15, max(len(inv["total"]) for inv in invoices)),
+        "status": 18,
+    }
+
+    header = (
+        f"{'File':<{col_widths['file']}}  "
+        f"{'Invoice #':<{col_widths['number']}}  "
+        f"{'Date':<{col_widths['date']}}  "
+        f"{'Due Date':<{col_widths['due']}}  "
+        f"{'Client':<{col_widths['client']}}  "
+        f"{'Total':>{col_widths['total']}}  "
+        f"{'Status':<{col_widths['status']}}"
+    )
+    print(header)
+    print("-" * len(header))
+
+    for inv in invoices:
+        line = (
+            f"{inv['file']:<{col_widths['file']}}  "
+            f"{inv['invoice_number']:<{col_widths['number']}}  "
+            f"{inv['date']:<{col_widths['date']}}  "
+            f"{inv['due_date']:<{col_widths['due']}}  "
+            f"{inv['client']:<{col_widths['client']}}  "
+            f"{inv['total']:>{col_widths['total']}}  "
+            f"{inv['status']:<{col_widths['status']}}"
+        )
+        print(line)
+
+    print()
+
+
+def cmd_validate(args):
+    """Validate an invoice data file without generating a PDF."""
+    lang = args.language if args.language else "en"
+    fpath = args.input
+
+    if not os.path.isfile(fpath):
+        print(f"{t('error', lang)}: {t('file', lang)} '{fpath}' not found.")
+        sys.exit(1)
+
+    try:
+        data = load_data(fpath)
+    except Exception as e:
+        print(f"{t('error', lang)}: Could not parse file: {e}")
+        sys.exit(1)
+
+    data, errors, warnings = validate_data(data, strict=True)
+
+    print(f"\n{t('file', lang)}: {fpath}")
+    print(f"{t('invoice_number', lang)}: {data.get('invoice_number', 'N/A')}")
+    print(f"{t('seller', lang)}: {data.get('seller', {}).get('name', 'N/A')}")
+    print(f"{t('client', lang)}: {data.get('client', {}).get('name', 'N/A')}")
+    print(f"{t('currency', lang)}: {data.get('currency', 'N/A')}")
+    print(f"{t('theme', lang)}: {data.get('theme', 'N/A')}")
+    print(f"{t('items', lang)}: {len(data.get('items', []))}")
+
+    if errors:
+        print(f"\n{len(errors)} {t('errors_found', lang)}:")
+        for err in errors:
+            print(f"  - {err}")
+
+    if warnings:
+        print(f"\n{len(warnings)} {t('warnings', lang)}:")
+        for warn in warnings:
+            print(f"  - {warn}")
+
+    if not errors and not warnings:
+        print(f"\n{t('valid_invoice_data', lang)}.")
+    elif not errors:
+        print(f"\n{t('valid_invoice_data', lang)} ({len(warnings)} {t('warnings', lang)}).")
+
+    print()
+
+    sys.exit(1 if errors else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="invoice-forge",
@@ -487,6 +863,8 @@ Examples:
   invoice-forge generate invoice.yaml --output my-invoice.pdf --theme modern
   invoice-forge sample
   invoice-forge sample --format yaml
+  invoice-forge validate invoice.json
+  invoice-forge list ./invoices/
         """,
     )
 
@@ -505,6 +883,11 @@ Examples:
         "-c", "--currency",
         help="Override currency code (e.g., USD, EUR, GBP)",
     )
+    gen_parser.add_argument(
+        "-l", "--language",
+        choices=SUPPORTED_LANGUAGES,
+        help="Override language for invoice labels (en, de, fr, es)",
+    )
 
     # sample command
     sample_parser = subparsers.add_parser("sample", help="Create a sample invoice data file")
@@ -518,22 +901,48 @@ Examples:
         default="json",
         help="Output format (default: json)",
     )
+    sample_parser.add_argument(
+        "-l", "--language",
+        choices=SUPPORTED_LANGUAGES,
+        default="en",
+        help="Language for sample invoice labels (default: en)",
+    )
+
+    # validate command
+    val_parser = subparsers.add_parser("validate", help="Validate an invoice data file without generating PDF")
+    val_parser.add_argument("input", help="Path to JSON or YAML invoice data file")
+    val_parser.add_argument(
+        "-l", "--language",
+        choices=SUPPORTED_LANGUAGES,
+        help="Language for validation messages (default: en)",
+    )
+
+    # list command
+    list_parser = subparsers.add_parser("list", help="List and summarize invoice files in a directory")
+    list_parser.add_argument(
+        "directory",
+        nargs="?",
+        default=".",
+        help="Directory to scan for invoice files (default: current directory)",
+    )
 
     args = parser.parse_args()
 
     if args.command == "generate":
         data = load_data(args.input)
-        data = validate_data(data)
+        data, _, _ = validate_data(data)
 
         # Apply CLI overrides
         if args.theme:
             data["theme"] = args.theme
         if args.currency:
             data["currency"] = args.currency
+        if args.language:
+            data["language"] = args.language
 
         output = args.output or f"{data['invoice_number']}.pdf"
         build_invoice(data, output)
-        print(f"✅ Invoice generated: {output}")
+        print(f"Invoice generated: {output}")
         print(f"   Invoice #: {data['invoice_number']}")
         print(f"   Currency: {data['currency']}")
 
@@ -549,13 +958,26 @@ Examples:
             json_path = "/tmp/_sample_invoice.json"
             create_sample(json_path)
             data = load_data(json_path)
+            data["language"] = args.language
             with open(output_path, "w") as f:
                 yaml.dump(data, f, default_flow_style=False, sort_keys=False)
         else:
             create_sample(output_path)
+            # Update language if specified
+            if args.language != "en":
+                data = load_data(output_path)
+                data["language"] = args.language
+                with open(output_path, "w") as f:
+                    json.dump(data, f, indent=2)
 
-        print(f"✅ Sample invoice data created: {output_path}")
+        print(f"Sample invoice data created: {output_path}")
         print(f"   Run: invoice-forge generate {output_path}")
+
+    elif args.command == "validate":
+        cmd_validate(args)
+
+    elif args.command == "list":
+        cmd_list(args)
 
     else:
         parser.print_help()
