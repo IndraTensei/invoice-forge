@@ -18,6 +18,9 @@ No web services. No subscriptions. No data leaves your machine.
 - **4 Color Themes** -- Classic, Modern, Minimal, Corporate
 - **25+ Currencies** -- USD, EUR, GBP, JPY, INR, and many more with proper symbols
 - **Tax & Discounts** -- Configurable tax rates and per-item discounts
+- **Invoice-level Discounts** -- Flat amount or percentage (e.g. `"discount": "10%"`) applied before tax
+- **Partial Payments** -- Track `amount_paid` and see the remaining `Balance Due`
+- **Logo Support** -- Display your company logo in the invoice header via `seller.logo`
 - **JSON & YAML** -- Define invoices in either format
 - **A4 & Letter** -- Support for both page sizes
 - **Multi-language Labels** -- English, German, French, Spanish invoice labels
@@ -122,9 +125,19 @@ invoice-forge generate sample-invoice.json --theme modern --output my-invoice.pd
       "unit_price": 2500.00,
       "discount": 200.00
     }
-  ]
+  ],
+  "discount": "10%",
+  "amount_paid": 0.00,
+  "logo": "path/to/logo.png"
 }
 ```
+
+The `discount` field accepts either a flat number (e.g. `200`) or a percentage
+string (e.g. `"10%"`). Percentages are resolved against the subtotal and never
+exceed it. The `amount_paid` field records money already received; the invoice
+then shows an `Amount Paid` line and a remaining `Balance Due`. The optional
+`logo` field on the `seller` object points to a local image file (PNG/JPG) that
+is rendered in the header.
 
 ### YAML Example
 

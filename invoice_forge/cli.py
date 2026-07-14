@@ -26,6 +26,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     HRFlowable,
+    Image,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -55,6 +56,9 @@ I18N = {
         "subtotal": "Subtotal",
         "tax": "Tax",
         "total": "TOTAL",
+        "discount": "Discount",
+        "amount_paid": "Amount Paid",
+        "balance_due": "Balance Due",
         "payment_terms": "Payment Terms",
         "notes": "Notes",
         "no": "#",
@@ -93,6 +97,9 @@ I18N = {
         "subtotal": "Zwischensumme",
         "tax": "Steuer",
         "total": "GESAMT",
+        "discount": "Rabatt",
+        "amount_paid": "Bezahlt",
+        "balance_due": "Restbetrag",
         "payment_terms": "Zahlungsbedingungen",
         "notes": "Anmerkungen",
         "no": "Nr.",
@@ -131,6 +138,9 @@ I18N = {
         "subtotal": "Sous-total",
         "tax": "Taxe",
         "total": "TOTAL",
+        "discount": "Remise",
+        "amount_paid": "Montant paye",
+        "balance_due": "Reste a payer",
         "payment_terms": "Conditions de paiement",
         "notes": "Notes",
         "no": "No.",
@@ -169,6 +179,9 @@ I18N = {
         "subtotal": "Subtotal",
         "tax": "Impuesto",
         "total": "TOTAL",
+        "discount": "Descuento",
+        "amount_paid": "Monto pagado",
+        "balance_due": "Saldo pendiente",
         "payment_terms": "Condiciones de pago",
         "notes": "Notas",
         "no": "No.",
@@ -267,6 +280,76 @@ def fmt_currency(amount, currency="USD"):
     return f"{symbol}{amt:,.2f}"
 
 
+def parse_invoice_discount(discount, subtotal):
+    """Resolve an invoice-level discount into a Decimal amount.
+
+    Accepts either a flat number (e.g. 200) or a percentage string
+    (e.g. "10%" or "10.5%"). If the resolved amount exceeds the subtotal,
+    it is clamped to the subtotal.
+    """
+    if discount is None:
+        return Decimal("0")
+    if isinstance(discount, str):
+        s = discount.strip()
+        if s.endswith("%"):
+            try:
+                pct = Decimal(s[:-1])
+            except Exception:
+                return Decimal("0")
+            return (subtotal * pct / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        try:
+            return Decimal(s)
+        except Exception:
+            return Decimal("0")
+    try:
+        return Decimal(str(discount))
+    except Exception:
+        return Decimal("0")
+
+
+def compute_invoice_totals(data):
+    """Compute subtotal, discount, tax, total, paid and balance.
+
+    Returns a dict of Decimal values so callers (PDF, list, validate) stay
+    consistent. The discount resolution supports flat numbers and percentages.
+    """
+    currency = data.get("currency", DEFAULT_CURRENCY)
+    subtotal = Decimal("0")
+    for item in data.get("items", []):
+        qty = Decimal(str(item.get("quantity", 1)))
+        price = Decimal(str(item.get("unit_price", 0)))
+        item_discount = Decimal(str(item.get("discount", 0)))
+        subtotal += (qty * price) - item_discount
+
+    discount = parse_invoice_discount(data.get("discount"), subtotal)
+    if discount < 0:
+        discount = Decimal("0")
+    if discount > subtotal:
+        discount = subtotal
+
+    tax_rate = Decimal(str(data.get("tax_rate", 0)))
+    tax_amount = ((subtotal - discount) * tax_rate / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    total = (subtotal - discount) + tax_amount
+
+    amount_paid = Decimal(str(data.get("amount_paid", 0)))
+    if amount_paid < 0:
+        amount_paid = Decimal("0")
+    balance = total - amount_paid
+    if balance < 0:
+        balance = Decimal("0")
+
+    return {
+        "currency": currency,
+        "subtotal": subtotal,
+        "discount": discount,
+        "tax_rate": tax_rate,
+        "tax_amount": tax_amount,
+        "total": total,
+        "amount_paid": amount_paid,
+        "balance": balance,
+    }
+
+
 def load_data(path):
     """Load invoice data from JSON or YAML file."""
     with open(path, "r") as f:
@@ -335,6 +418,30 @@ def validate_data(data, strict=False):
     # Validate language
     if "language" in data and data["language"] not in SUPPORTED_LANGUAGES:
         warnings.append(f"Unsupported language: {data['language']}. Supported: {', '.join(SUPPORTED_LANGUAGES)}")
+
+    # Validate discount (flat number or percentage string)
+    if "discount" in data and data["discount"] is not None:
+        d = data["discount"]
+        if isinstance(d, str):
+            if not d.strip().endswith("%"):
+                warnings.append(f"Unrecognized discount value: '{d}'. Use a number or a percentage like '10%'.")
+            else:
+                try:
+                    float(d.strip()[:-1])
+                except ValueError:
+                    warnings.append(f"Invalid discount percentage: '{d}'. Use a number followed by '%'.")
+        elif isinstance(d, bool) or not isinstance(d, (int, float)):
+            warnings.append(f"Invalid discount type: '{d}'. Use a number or percentage string.")
+        elif d < 0:
+            warnings.append("Discount cannot be negative.")
+
+    # Validate amount_paid
+    if "amount_paid" in data and data["amount_paid"] is not None:
+        ap = data["amount_paid"]
+        if isinstance(ap, bool) or not isinstance(ap, (int, float)):
+            warnings.append(f"Invalid amount_paid type: '{ap}'. Use a number.")
+        elif ap < 0:
+            warnings.append("amount_paid cannot be negative.")
 
     # Validate dates
     for date_field in ["date", "due_date"]:
@@ -440,11 +547,34 @@ def build_invoice(data, output_path):
     seller = data["seller"]
     client = data["client"]
 
+    # Optional seller logo (right side of the title row)
+    logo_flowable = None
+    logo_path = seller.get("logo")
+    if logo_path and os.path.isfile(logo_path):
+        try:
+            from reportlab.lib.utils import ImageReader
+            iw, ih = ImageReader(logo_path).getSize()
+            max_w = 40 * mm
+            scale = max_w / iw
+            logo_h = ih * scale
+            if logo_h > 25 * mm:
+                scale = 25 * mm / ih
+                logo_h = 25 * mm
+            logo_flowable = Image(logo_path, width=iw * scale, height=logo_h)
+        except Exception:
+            logo_flowable = None
+
     # Title row
-    header_data = [
-        [Paragraph(t("invoice", lang), styles["title"])],
-        [Paragraph(f"#{data['invoice_number']}", styles["subtitle"])],
-    ]
+    if logo_flowable is not None:
+        header_data = [
+            [Paragraph(t("invoice", lang), styles["title"]), logo_flowable],
+            [Paragraph(f"#{data['invoice_number']}", styles["subtitle"]), ""],
+        ]
+    else:
+        header_data = [
+            [Paragraph(t("invoice", lang), styles["title"])],
+            [Paragraph(f"#{data['invoice_number']}", styles["subtitle"])],
+        ]
     header_table = Table(header_data, colWidths=[doc.width * 0.6, doc.width * 0.4])
     header_table.setStyle(TableStyle([
         ("ALIGN", (1, 0), (1, -1), "RIGHT"),
@@ -568,13 +698,24 @@ def build_invoice(data, output_path):
 
     # ── Totals ─────────────────────────────────────────────────────────────
 
-    tax_rate = Decimal(str(data.get("tax_rate", 0)))
-    tax_amount = (subtotal * tax_rate / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    total = subtotal + tax_amount
+    totals = compute_invoice_totals(data)
+    subtotal = totals["subtotal"]
+    tax_rate = totals["tax_rate"]
+    tax_amount = totals["tax_amount"]
+    total = totals["total"]
 
-    totals_data = [
-        ["", Paragraph(f"{t('subtotal', lang)}:", styles["right_bold"]), Paragraph(fmt_currency(float(subtotal), currency), styles["right"])],
-    ]
+    totals_data = []
+    totals_data.append([
+        "",
+        Paragraph(f"{t('subtotal', lang)}:", styles["right_bold"]),
+        Paragraph(fmt_currency(float(subtotal), currency), styles["right"]),
+    ])
+    if totals["discount"] > 0:
+        totals_data.append([
+            "",
+            Paragraph(f"{t('discount', lang)}:", styles["right_bold"]),
+            Paragraph("-" + fmt_currency(float(totals["discount"]), currency), styles["right"]),
+        ])
     if tax_rate > 0:
         totals_data.append([
             "",
@@ -586,6 +727,17 @@ def build_invoice(data, output_path):
         Paragraph(f"{t('total', lang)}:", styles["total_label"]),
         Paragraph(fmt_currency(float(total), currency), styles["total_value"]),
     ])
+    if totals["amount_paid"] > 0:
+        totals_data.append([
+            "",
+            Paragraph(f"{t('amount_paid', lang)}:", styles["right_bold"]),
+            Paragraph("-" + fmt_currency(float(totals["amount_paid"]), currency), styles["right"]),
+        ])
+        totals_data.append([
+            "",
+            Paragraph(f"{t('balance_due', lang)}:", styles["total_label"]),
+            Paragraph(fmt_currency(float(totals["balance"]), currency), styles["total_value"]),
+        ])
 
     totals_table = Table(
         totals_data,
@@ -653,6 +805,7 @@ def create_sample(output_path):
             "address": "123 Innovation Drive, Suite 400\nSan Francisco, CA 94107",
             "tax_id": "TAX-987654321",
             "website": "https://acmecreative.com",
+            "logo": "",
         },
         "client": {
             "name": "TechStart Inc.",
@@ -723,15 +876,10 @@ def cmd_list(args):
             if not errors:
                 # Calculate total
                 currency = data.get("currency", "USD")
-                subtotal = Decimal("0")
-                for item in data.get("items", []):
-                    qty = Decimal(str(item.get("quantity", 1)))
-                    price = Decimal(str(item.get("unit_price", 0)))
-                    discount = Decimal(str(item.get("discount", 0)))
-                    subtotal += (qty * price) - discount
-                tax_rate = Decimal(str(data.get("tax_rate", 0)))
-                tax_amount = (subtotal * tax_rate / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                total = subtotal + tax_amount
+                totals = compute_invoice_totals(data)
+                total = totals["total"]
+                balance = totals["balance"]
+                balance_str = fmt_currency(float(balance), currency) if totals["amount_paid"] > 0 else "-"
 
                 # Check if overdue
                 status = ""
@@ -755,6 +903,7 @@ def cmd_list(args):
                     "due_date": due_date_str or "N/A",
                     "client": data.get("client", {}).get("name", "N/A"),
                     "total": fmt_currency(float(total), currency),
+                    "balance": balance_str,
                     "currency": currency,
                     "status": status,
                     "warnings": len(warnings),
@@ -777,6 +926,7 @@ def cmd_list(args):
         "due": 12,
         "client": max(15, max(len(inv["client"]) for inv in invoices)),
         "total": max(15, max(len(inv["total"]) for inv in invoices)),
+        "balance": max(15, max(len(inv["balance"]) for inv in invoices)),
         "status": 18,
     }
 
@@ -787,6 +937,7 @@ def cmd_list(args):
         f"{'Due Date':<{col_widths['due']}}  "
         f"{'Client':<{col_widths['client']}}  "
         f"{'Total':>{col_widths['total']}}  "
+        f"{'Balance':>{col_widths['balance']}}  "
         f"{'Status':<{col_widths['status']}}"
     )
     print(header)
@@ -800,6 +951,7 @@ def cmd_list(args):
             f"{inv['due_date']:<{col_widths['due']}}  "
             f"{inv['client']:<{col_widths['client']}}  "
             f"{inv['total']:>{col_widths['total']}}  "
+            f"{inv['balance']:>{col_widths['balance']}}  "
             f"{inv['status']:<{col_widths['status']}}"
         )
         print(line)
